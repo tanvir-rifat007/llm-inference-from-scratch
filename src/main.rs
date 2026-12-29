@@ -1,7 +1,9 @@
+mod attention;
 mod config;
 mod tokenization;
 
 use self::config::model_config::ModelConfig;
+use self::tokenization::prompt_assembler::PromptAssembler;
 use self::tokenization::tokenizer::LlmTokenizer;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -42,6 +44,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|e| format!("count tokens err: {e}"))?;
 
     println!("total count tokens : {}", count_tokens);
+
+    // gpt2 prompt:
+    let system_prompt = "You are a helpful assistant.";
+    let user_message = "What is Rust?";
+
+    let assembler = PromptAssembler::gpt2();
+    let prompt = assembler.assemble(system_prompt, user_message);
+
+    println!("prompt:\n{prompt}");
+
+    let prompt_tokens = assembler
+        .total_token_count(&tokenizers, system_prompt, user_message)
+        .map_err(|e| format!("prompt token count err: {e}"))?;
+
+    println!("prompt tokens : {}", prompt_tokens);
 
     Ok(())
 }
